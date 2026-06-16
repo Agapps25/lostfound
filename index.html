@@ -1,0 +1,2979 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>LostFound — Privacy-First QR Stickers for Indian Commuters</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+      :root {
+        --color-primary: #1D9E75;
+        --color-primary-hover: #167A5A;
+        --color-primary-light: #E1F5EE;
+        --color-primary-dark: #085041;
+        --color-text: #1A1A1A;
+        --color-text-muted: #555555;
+        --color-bg: #FFFFFF;
+        --color-gray-light: #F4F7F6;
+        --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+        --shadow-md: 0 6px 16px rgba(29, 158, 117, 0.08);
+        --shadow-lg: 0 12px 28px rgba(29, 158, 117, 0.12);
+        --font-hindi: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+        --font-english: 'Poppins', sans-serif;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        color: var(--color-text);
+        background-color: var(--color-bg);
+        -webkit-font-smoothing: antialiased;
+        font-family: var(--font-english);
+      }
+
+      body {
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, h4, .hindi-font {
+        font-family: var(--font-hindi);
+        font-weight: 700;
+      }
+
+      p, span, a, input, select, button, .english-font {
+        font-family: var(--font-english);
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .section {
+        padding: 44px 0;
+        position: relative;
+      }
+
+      .section-header {
+        text-align: center;
+        margin-bottom: 28px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .section-title {
+        font-size: 34px;
+        color: var(--color-text);
+        line-height: 1.3;
+        margin-bottom: 12px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 24px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        height: 48px;
+        min-width: 140px;
+        text-align: center;
+      }
+
+      .btn-primary {
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(29, 158, 117, 0.15);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--color-primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(29, 158, 117, 0.25);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-outline {
+        background-color: transparent;
+        color: var(--color-primary);
+        border: 2px solid var(--color-primary);
+      }
+
+      .btn-outline:hover {
+        background-color: var(--color-primary-light);
+        transform: translateY(-2px);
+      }
+
+      .btn-outline:active {
+        transform: translateY(0);
+      }
+
+      /* Language Toggle Button styling */
+      .lang-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: var(--color-gray-light);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-family: var(--font-english);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--color-text);
+        transition: var(--transition);
+        height: 36px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .lang-toggle-btn:hover {
+        background-color: var(--color-primary-light);
+        border-color: var(--color-primary);
+        color: var(--color-primary-dark);
+      }
+
+      .lang-toggle-btn svg {
+        color: var(--color-primary);
+        flex-shrink: 0;
+      }
+
+      /* Navbar */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 72px;
+        background-color: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(29, 158, 117, 0.1);
+        z-index: 1000;
+        transition: var(--transition);
+      }
+
+      .navbar.scrolled {
+        height: 64px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+      }
+
+      .logo-link {
+        text-decoration: none;
+        color: inherit;
+        display: inline-flex;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-english);
+        font-weight: 800;
+        font-size: 24px;
+        letter-spacing: -0.5px;
+        color: var(--color-text);
+      }
+
+      .logo-accent {
+        color: var(--color-primary);
+      }
+
+      .logo-icon {
+        color: var(--color-primary);
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .nav-link {
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 550;
+        color: var(--color-text-muted);
+        transition: var(--transition);
+        position: relative;
+        padding: 4px 0;
+      }
+
+      .nav-link:hover {
+        color: var(--color-primary);
+      }
+
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--color-primary);
+        transition: var(--transition);
+      }
+
+      .nav-link:hover::after {
+        width: 100%;
+      }
+
+      .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--color-text);
+        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: var(--transition);
+      }
+
+      .menu-toggle:hover {
+        background-color: var(--color-primary-light);
+        color: var(--color-primary);
+      }
+
+      .line-top, .line-bottom, .line-mid {
+        transition: transform 0.3s ease, opacity 0.3s ease;
+        transform-origin: center;
+      }
+
+      .menu-toggle.active .line-mid {
+        opacity: 0;
+      }
+
+      .menu-toggle.active .line-top {
+        transform: translateY(6px) rotate(45deg);
+      }
+
+      .menu-toggle.active .line-bottom {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+
+      /* Mobile Menu Sheet */
+      .mobile-menu {
+        position: fixed;
+        top: 72px;
+        left: 0;
+        width: 100%;
+        background-color: #FFFFFF;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        border-top: 1px solid rgba(29, 158, 117, 0.08);
+        z-index: 999;
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.3s linear;
+      }
+
+      .mobile-menu.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .mobile-nav-link {
+        text-decoration: none;
+        font-family: var(--font-hindi);
+        color: var(--color-text);
+        font-weight: 600;
+        font-size: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+      }
+
+      /* Hero Section */
+      .hero {
+        padding: 120px 0 54px 0;
+        background-color: var(--color-bg);
+        text-align: center;
+      }
+
+      .hero-bg-pattern {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(rgba(29, 158, 117, 0.06) 1.5px, transparent 1.5px);
+        background-size: 24px 24px;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .hero-container {
+        position: relative;
+        z-index: 2;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: var(--color-primary-light);
+        color: var(--color-primary-dark);
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        font-family: var(--font-english);
+      }
+
+      .hero-title {
+        font-size: 54px;
+        font-weight: 800;
+        color: var(--color-text);
+        line-height: 1.25;
+        margin-bottom: 16px;
+        letter-spacing: -0.5px;
+      }
+
+      .hero-subtitle {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--color-primary);
+        margin-bottom: 24px;
+        line-height: 1.4;
+      }
+
+      .hero-english {
+        font-size: 16px;
+        color: var(--color-text-muted);
+        max-width: 620px;
+        margin: 0 auto 36px auto;
+        line-height: 1.55;
+      }
+
+      .hero-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 32px;
+      }
+
+      .hero-social-proof {
+        font-size: 14px;
+        color: #555555;
+        font-family: var(--font-hindi);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--color-gray-light);
+        padding: 8px 18px;
+        border-radius: 9999px;
+      }
+
+      .lock-icon {
+        color: var(--color-primary);
+        display: inline-flex;
+      }
+
+      /* How It Works Section */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+      }
+
+      .card {
+        background-color: var(--color-bg);
+        border: 1px solid rgba(0,0,0,0.06);
+        border-radius: 16px;
+        padding: 36px 28px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background-color: transparent;
+        transition: var(--transition);
+      }
+
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(29, 158, 117, 0.2);
+      }
+
+      .card:hover::before {
+        background-color: var(--color-primary);
+      }
+
+      .card-icon {
+        width: 54px;
+        height: 54px;
+        background-color: var(--color-primary-light);
+        color: var(--color-primary);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 24px;
+        transition: var(--transition);
+      }
+
+      .card:hover .card-icon {
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        transform: scale(1.08) rotate(3deg);
+      }
+
+      .card-title {
+        font-size: 21px;
+        margin-bottom: 12px;
+        color: var(--color-text);
+      }
+
+      .card-description {
+        font-size: 15px;
+        color: var(--color-text-muted);
+        line-height: 1.6;
+      }
+
+      /* Privacy Section */
+      .privacy-container {
+        background-color: var(--color-primary-light);
+        border-radius: 20px;
+        padding: 50px 40px;
+      }
+
+      .privacy-layout {
+        display: grid;
+        grid-template-columns: 1.12fr 1fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .privacy-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #FFFFFF;
+        color: var(--color-primary);
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(29,158,117,0.04);
+      }
+
+      .privacy-title {
+        font-size: 32px;
+        color: var(--color-primary-dark);
+        margin-bottom: 16px;
+        line-height: 1.35;
+      }
+
+      .privacy-desc {
+        font-size: 15px;
+        color: #4A5D57;
+        line-height: 1.65;
+        font-family: var(--font-hindi);
+        font-weight: 500;
+      }
+
+      .privacy-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .privacy-item {
+        background-color: #FFFFFF;
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+      }
+
+      .privacy-item:hover {
+        transform: translateX(4px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .privacy-check-icon {
+        color: var(--color-primary);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .privacy-text {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--color-text);
+        line-height: 1.4;
+      }
+
+      /* Pricing Section */
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        align-items: stretch;
+        margin-bottom: 36px;
+      }
+
+      .pricing-card {
+        background-color: var(--color-bg);
+        border: 1.5px solid rgba(0,0,0,0.06);
+        border-radius: 18px;
+        padding: 40px 28px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        transition: var(--transition);
+      }
+
+      .pricing-card.featured {
+        border: 3px solid var(--color-primary);
+        box-shadow: var(--shadow-lg);
+        transform: scale(1.03);
+      }
+
+      .pricing-card:hover {
+        transform: translateY(-6px);
+      }
+
+      .pricing-card.featured:hover {
+        transform: translateY(-6px) scale(1.03);
+      }
+
+      .featured-badge {
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        padding: 4px 14px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pricing-name {
+        font-size: 20px;
+        color: var(--color-text);
+        margin-bottom: 20px;
+      }
+
+      .pricing-val-container {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        margin-bottom: 24px;
+      }
+
+      .pricing-currency {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--color-text);
+      }
+
+      .pricing-price {
+        font-size: 46px;
+        font-weight: 800;
+        color: var(--color-text);
+        line-height: 1;
+      }
+
+      .pricing-period {
+        font-size: 13px;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+
+      .pricing-features {
+        list-style: none;
+        margin-bottom: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex-grow: 1;
+      }
+
+      .pricing-feature {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14.5px;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+
+      .pricing-feature-check {
+        color: var(--color-primary);
+        flex-shrink: 0;
+      }
+
+      .pricing-footer-note {
+        text-align: center;
+        font-size: 14.5px;
+        color: var(--color-text-muted);
+        font-family: var(--font-hindi);
+        font-weight: 500;
+        background-color: var(--color-gray-light);
+        padding: 12px 20px;
+        border-radius: 10px;
+      }
+
+      /* FAQ Section */
+      .faq-list {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .faq-item {
+        background-color: var(--color-bg);
+        border: 1.5px solid rgba(0,0,0,0.06);
+        border-radius: 12px;
+        margin-bottom: 14px;
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      .faq-item:hover {
+        border-color: rgba(29, 158, 117, 0.2);
+      }
+
+      .faq-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        background: none;
+        border: none;
+        text-align: left;
+        cursor: pointer;
+        gap: 16px;
+        min-height: 48px;
+        outline: none;
+      }
+
+      .faq-question {
+        font-size: 17px;
+        color: var(--color-text);
+        line-height: 1.45;
+      }
+
+      .faq-icon-svg {
+        color: var(--color-primary);
+        flex-shrink: 0;
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .faq-item.active .faq-icon-svg {
+        transform: rotate(180deg);
+      }
+
+      .faq-item.active .faq-content {
+        opacity: 1;
+        max-height: 250px;
+      }
+
+      .faq-content {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+      }
+
+      .faq-answer {
+        padding: 0 24px 20px 24px;
+        color: var(--color-text-muted);
+        font-size: 15px;
+        line-height: 1.6;
+        font-weight: 500;
+      }
+
+      /* Waitlist Section */
+      .waitlist-section {
+        background-color: var(--color-primary-dark);
+        color: #FFFFFF;
+        border-radius: 20px;
+        padding: 60px 40px;
+        text-align: center;
+        overflow: hidden;
+      }
+
+      .waitlist-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(rgba(255,255,255,0.04) 1.5px, transparent 1.5px);
+        background-size: 20px 20px;
+        pointer-events: none;
+      }
+
+      .waitlist-wrapper {
+        max-width: 540px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 5;
+      }
+
+      .waitlist-title {
+        font-size: 34px;
+        margin-bottom: 12px;
+      }
+
+      .waitlist-subtitle {
+        font-size: 16.5px;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 32px;
+        line-height: 1.5;
+        font-weight: 500;
+      }
+
+      .waitlist-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        text-align: left;
+      }
+
+      .form-group-flex {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      @media (min-width: 769px) {
+        .form-group-flex {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .form-control-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-label-custom {
+        font-family: var(--font-hindi);
+        font-size: 13.5px;
+        color: rgba(255,255,255,0.9);
+        font-weight: 500;
+      }
+
+      .input-field {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+        font-size: 15px;
+        outline: none;
+        transition: var(--transition);
+        font-family: var(--font-english);
+        height: 48px;
+      }
+
+      .input-field::placeholder {
+        color: rgba(255,255,255,0.5);
+      }
+
+      .input-field:focus {
+        border-color: #FFFFFF;
+        background-color: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.08);
+      }
+
+      .select-field {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 16px;
+        padding-right: 40px;
+      }
+
+      .select-field option {
+        background-color: var(--color-primary-dark);
+        color: #FFFFFF;
+      }
+
+      .submit-button {
+        background-color: #FFFFFF;
+        color: var(--color-primary-dark);
+        font-size: 16px;
+        font-weight: 700;
+        height: 48px;
+        border-radius: 8px;
+        display: flex;
+        margin-top: 10px;
+      }
+
+      .submit-button:hover {
+        background-color: rgba(255, 255, 255, 0.92);
+        transform: translateY(-2px);
+      }
+
+      .submit-button:active {
+        transform: translateY(0);
+      }
+
+      .form-note {
+        font-family: var(--font-hindi);
+        font-size: 13.5px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 18px;
+        font-weight: 500;
+      }
+
+      /* Waitlist Success Card */
+      .success-widget {
+        background-color: #FFFFFF;
+        color: var(--color-text);
+        border-radius: 14px;
+        padding: 36px;
+        box-shadow: var(--shadow-lg);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        animation: scalePopIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+
+      @keyframes scalePopIn {
+        from { transform: scale(0.92); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+
+      .success-checkmark {
+        width: 60px;
+        height: 60px;
+        background-color: var(--color-primary-light);
+        color: var(--color-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+
+      .success-title-text {
+        font-size: 24px;
+        color: var(--color-primary-dark);
+        margin-bottom: 10px;
+      }
+
+      /* Footer */
+      .footer {
+        background-color: #FAFBFB;
+        border-top: 1px solid rgba(0,0,0,0.06);
+        padding: 50px 0 30px 0;
+      }
+
+      .footer-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 36px;
+        flex-wrap: wrap;
+        gap: 30px;
+      }
+
+      .footer-brand {
+        max-width: 320px;
+      }
+
+      .footer-tagline-text {
+        font-size: 15px;
+        color: var(--color-text-muted);
+        line-height: 1.45;
+        margin-top: 10px;
+      }
+
+      .footer-nav {
+        display: flex;
+        gap: 36px;
+      }
+
+      .footer-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .footer-col-header {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--color-text);
+        letter-spacing: 0.8px;
+        margin-bottom: 4px;
+      }
+
+      .footer-anchor {
+        text-decoration: none;
+        font-size: 14px;
+        color: var(--color-text-muted);
+        transition: var(--transition);
+        cursor: pointer;
+        font-weight: 500;
+      }
+
+      .footer-anchor:hover {
+        color: var(--color-primary);
+      }
+
+      .footer-bottom {
+        border-top: 1px solid rgba(0,0,0,0.06);
+        padding-top: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .footer-copy-text {
+        font-size: 13.5px;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+
+      .footer-disclaimer-text {
+        font-size: 12px;
+        color: #888888;
+        max-width: 460px;
+        line-height: 1.45;
+        text-align: right;
+      }
+
+      /* Modal Window */
+      .modal-backplate {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .modal-backplate.open {
+        display: flex;
+        opacity: 1;
+      }
+
+      .modal-sheet {
+        background-color: #FFFFFF;
+        border-radius: 16px;
+        max-width: 580px;
+        width: 100%;
+        padding: 32px;
+        box-shadow: var(--shadow-lg);
+        max-height: 85vh;
+        overflow-y: auto;
+        position: relative;
+        transform: translateY(20px);
+        transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+      }
+
+      .modal-backplate.open .modal-sheet {
+        transform: translateY(0);
+      }
+
+      .modal-dismiss {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        background: none;
+        border: none;
+        color: #888888;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+      }
+
+      .modal-dismiss:hover {
+        background-color: var(--color-primary-light);
+        color: var(--color-primary);
+      }
+
+      .modal-title-header {
+        font-size: 22px;
+        color: var(--color-primary-dark);
+        margin-bottom: 18px;
+        border-bottom: 2px solid var(--color-primary-light);
+        padding-bottom: 10px;
+      }
+
+      .modal-article {
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--color-text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        font-family: var(--font-hindi);
+        font-weight: 500;
+      }
+
+      .modal-section-title {
+        font-size: 16px;
+        color: var(--color-text);
+        font-weight: 700;
+        margin-top: 8px;
+      }
+
+      /* Scroll Animation Classes */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.75s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.75s cubic-bezier(0.165, 0.84, 0.44, 1);
+      }
+
+      .reveal.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Responsiveness & Mobile Enhancements */
+      @media (max-width: 992px) {
+        .grid-3 {
+          grid-template-columns: 1fr;
+          max-width: 480px;
+          margin: 0 auto;
+        }
+
+        .pricing-grid {
+          grid-template-columns: 1fr;
+          max-width: 420px;
+          margin: 0 auto 30px auto;
+          gap: 36px;
+        }
+
+        .pricing-card.featured {
+          transform: none;
+        }
+
+        .pricing-card.featured:hover {
+          transform: translateY(-6px);
+        }
+
+        .privacy-layout {
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .section {
+          padding: 32px 0;
+        }
+
+        .section-title {
+          font-size: 26px;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .menu-toggle {
+          display: inline-flex;
+        }
+
+        .hero {
+          padding: 100px 0 44px 0;
+        }
+
+        .hero-title {
+          font-size: 38px;
+        }
+
+        .hero-subtitle {
+          font-size: 22px;
+          margin-bottom: 20px;
+        }
+
+        .hero-english {
+          font-size: 14.5px;
+          padding: 0 10px;
+        }
+
+        .hero-buttons {
+          flex-direction: column;
+          gap: 12px;
+          align-items: stretch;
+          padding: 0 10px;
+        }
+
+        .hero-social-proof {
+          font-size: 12.5px;
+        }
+
+        .privacy-container {
+          padding: 30px 20px;
+        }
+
+        .privacy-title {
+          font-size: 26px;
+        }
+
+        .footer-top {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .footer-nav {
+          flex-direction: column;
+          gap: 24px;
+        }
+
+        .footer-bottom {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+        }
+
+        .footer-disclaimer-text {
+          text-align: left;
+        }
+      }
+
+      /* Developer Toolkit / Admin Console Styling */
+      .admin-pill-btn {
+        position: fixed;
+        bottom: 24px;
+        left: 24px;
+        background-color: #1a1a1a;
+        color: #ffffff;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 50px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 9999;
+        transition: var(--transition);
+        font-family: var(--font-english);
+      }
+
+      .admin-pill-btn:hover {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+        transform: translateY(-2px);
+      }
+
+      .admin-panel-card {
+        position: fixed;
+        bottom: 84px;
+        left: 24px;
+        width: 450px;
+        max-width: calc(100vw - 48px);
+        background-color: #1c1d1f;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        border-radius: 16px;
+        border: 1px solid #33363a;
+        color: #f5f5f7;
+        z-index: 9998;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: var(--font-english);
+        transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        transform: translateY(12px);
+        opacity: 0;
+      }
+
+      .admin-panel-card.active {
+        display: flex;
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .admin-panel-header {
+        background-color: #121314;
+        padding: 14px 18px;
+        border-bottom: 1px solid #33363a;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .admin-panel-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .admin-panel-body {
+        padding: 18px;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .admin-section {
+        margin-bottom: 20px;
+      }
+
+      .admin-section-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        color: #8e9297;
+        margin-bottom: 10px;
+      }
+
+      .admin-card-inner {
+        background: #252629;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        border: 1px solid #33363a;
+      }
+
+      .admin-card-inner p {
+        margin-bottom: 8px;
+        color: #ccc;
+      }
+
+      .admin-input-group {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .admin-input {
+        flex: 1;
+        background: #121314;
+        border: 1px solid #3c4043;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 12px;
+        color: #fff;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .admin-input:focus {
+        border-color: var(--color-primary);
+      }
+
+      .admin-btn {
+        background-color: var(--color-primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+      }
+
+      .admin-btn:hover {
+        background-color: var(--color-primary-hover);
+      }
+
+      .admin-btn-secondary {
+        background-color: #3e4042;
+        color: #ffffff;
+        border: 1px solid #4f5154;
+      }
+
+      .admin-btn-secondary:hover {
+        background-color: #4e5052;
+      }
+
+      .admin-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: #ff9800;
+        color: #000;
+      }
+
+      .admin-badge.success {
+        background: #4caf50;
+        color: #fff;
+      }
+
+      .admin-table-container {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 10px;
+        max-height: 150px;
+        border: 1px solid #33363a;
+        border-radius: 6px;
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+        text-align: left;
+      }
+
+      .admin-table th {
+        background: #121314;
+        color: #8e9297;
+        padding: 6px 8px;
+        font-weight: 600;
+        border-bottom: 1px solid #33363a;
+        white-space: nowrap;
+      }
+
+      .admin-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #2d3033;
+        color: #e8eaed;
+        word-break: break-word;
+      }
+
+      .admin-close {
+        background: transparent;
+        border: none;
+        color: #8e9297;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.15s;
+      }
+
+      .admin-close:hover {
+        color: #ffffff;
+      }
+
+      @media (max-width: 480px) {
+        .admin-panel-card {
+          bottom: 74px;
+          left: 10px;
+          right: 10px;
+          width: auto;
+          max-width: none;
+        }
+        .admin-pill-btn {
+          bottom: 16px;
+          left: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="navbar" id="navbar">
+      <div class="container nav-container">
+        <a href="#" class="logo-link" aria-label="LostFound logo home">
+          <div class="logo">
+            <span class="logo-icon">
+              <!-- QR Code Sticker Custom SVG -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="6.5" y="6.5" width="0.1" height="0.1" fill="currentColor"></rect>
+                <rect x="17.5" y="6.5" width="0.1" height="0.1" fill="currentColor"></rect>
+                <rect x="17.5" y="17.5" width="0.1" height="0.1" fill="currentColor"></rect>
+                <rect x="6.5" y="17.5" width="0.1" height="0.1" fill="currentColor"></rect>
+              </svg>
+            </span>
+            <span>Lost<span class="logo-accent">Found</span></span>
+          </div>
+        </a>
+
+        <div class="nav-links">
+          <a href="#how-it-works" class="nav-link" id="nav_how">How It Works</a>
+          <a href="#privacy" class="nav-link" id="nav_privacy">Privacy & Trust</a>
+          <a href="#pricing" class="nav-link" id="nav_pricing">Pricing</a>
+          <a href="#faq" class="nav-link" id="nav_faq">FAQs</a>
+          
+          <!-- Elegant Lang Switcher Button -->
+          <button class="lang-toggle-btn" id="lang-menu-trigger" aria-label="Switch Language">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="lang-label" style="font-weight: 700;">ENGLISH</span>
+          </button>
+
+          <a href="#waitlist" class="btn btn-primary" id="nav_cta" style="height: 40px; min-width: auto; padding: 0 16px; font-size: 14px;">Join Waitlist</a>
+        </div>
+
+        <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle mobile drawer navigation">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6" class="line-top"></line>
+            <line x1="3" y1="12" x2="21" y2="12" class="line-mid"></line>
+            <line x1="3" y1="18" x2="21" y2="18" class="line-bottom"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile drawer navigation -->
+      <div class="mobile-menu" id="mobile-menu-drawer">
+        <a href="#how-it-works" class="mobile-nav-link" id="mobile_how">How It Works</a>
+        <a href="#privacy" class="mobile-nav-link" id="mobile_privacy">Privacy & Trust</a>
+        <a href="#pricing" class="mobile-nav-link" id="mobile_pricing">Pricing</a>
+        <a href="#faq" class="mobile-nav-link" id="mobile_faq">FAQs</a>
+        
+        <!-- Mobile Lang Selector Row -->
+        <div style="padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px; font-weight: 600; color: var(--color-text-muted);">Language (भाषा)</span>
+          <button class="lang-toggle-btn" id="lang-menu-trigger-mobile" style="margin: 0; min-height: 32px; padding: 4px 10px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+            </svg>
+            <span id="lang-label-mobile" style="font-weight: 700;">ENGLISH</span>
+          </button>
+        </div>
+
+        <a href="#waitlist" class="btn btn-primary" id="mobile_cta" style="margin-top: 8px;">Join Waitlist</a>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="hero-bg-pattern"></div>
+      <div class="container hero-container">
+        <div class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="hero_tagline">India's 1st Privacy-First Lost & Found Network</span>
+        </div>
+        
+        <h1 class="hero-title" id="hero_heading">ट्रेन में बैग छूट गया?</h1>
+        <h2 class="hero-subtitle" id="hero_subheading">अब मिल सकता है — बिना नंबर दिखाए।</h2>
+        
+        <p class="hero-english" id="hero_desc">
+          A ₹49 QR sticker on your bag. Finder scans → you get notified. Anonymous. No app needed.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#waitlist" class="btn btn-primary" id="hero_join_btn">Waitlist से जुड़ें →</a>
+          <a href="#how-it-works" class="btn btn-outline" id="hero_learn_btn">कैसे काम करता है?</a>
+        </div>
+
+        <div class="hero-social-proof" id="hero_social">
+          <span class="lock-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <span>Mumbai, Delhi, Bhopal के 340+ लोग already waitlist पर हैं 🔒</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- How It Works Section -->
+    <section class="section reveal" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" id="features_title">कैसे काम करता है? बस तीन काम।</h2>
+        </div>
+
+        <div class="grid-3">
+          <!-- Card 1 -->
+          <article class="card">
+            <div class="card-icon">
+              <!-- QR Code Card Icon -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <line x1="7" y1="7" x2="7" y2="7"></line>
+                <line x1="17" y1="7" x2="17" y2="7"></line>
+                <line x1="17" y1="17" x2="17" y2="17"></line>
+                <line x1="7" y1="17" x2="7" y2="17"></line>
+              </svg>
+            </div>
+            <h3 class="card-title" id="feat_1_title">स्टीकर लगाओ</h3>
+            <p class="card-description" id="feat_1_desc">
+              एक बार लगाओ, हमेशा के लिए। बैग की chain में या बाहर। पानी से खराब नहीं होता।
+            </p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="card">
+            <div class="card-icon">
+              <!-- Scan/Camera Card Icon -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </div>
+            <h3 class="card-title" id="feat_2_title">कोई भी स्कैन करे</h3>
+            <p class="card-description" id="feat_2_desc">
+              मिलने वाले को कोई app नहीं चाहिए। बस camera खोलो — browser में message box खुलता है।
+            </p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="card">
+            <div class="card-icon">
+              <!-- Bell/Notification Card Icon -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </div>
+            <h3 class="card-title" id="feat_3_title">आपको notification आती है</h3>
+            <p class="card-description" id="feat_3_desc">
+              न उसका नंबर दिखा, न आपका। Anonymous chat से बात हो, बैग वापस मिले।
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy/Trust Section -->
+    <section class="section reveal" id="privacy">
+      <div class="container">
+        <div class="privacy-container">
+          <div class="privacy-layout">
+            <div class="privacy-info">
+              <div class="privacy-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span id="privacy_badge_text">Commuter Privacy Lock</span>
+              </div>
+              <h2 class="privacy-title" id="privacy_heading">आपकी privacy हमारी ज़िम्मेदारी है।</h2>
+              <p class="privacy-desc" id="privacy_body">
+                भारतीय रेलवे और बसों में सफर करने वाले करोड़ों यात्रियों की सुरक्षा के लिए, हमने LostFound को पूरी तरह से anonymous बनाया है। हम आपकी कोई भी संवेदनशील जानकारी किसी बाहरी व्यक्ति के सामने प्रदर्शित नहीं करते।
+              </p>
+            </div>
+
+            <div class="privacy-grid">
+              <!-- Point 1 -->
+              <div class="privacy-item">
+                <span class="privacy-check-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span class="privacy-text" id="privacy_pt_1">Aadhaar, PAN — हम कुछ नहीं माँगते</span>
+              </div>
+
+              <!-- Point 2 -->
+              <div class="privacy-item">
+                <span class="privacy-check-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span class="privacy-text" id="privacy_pt_2">नंबर किसी को नहीं दिखता — कभी नहीं</span>
+              </div>
+
+              <!-- Point 3 -->
+              <div class="privacy-item">
+                <span class="privacy-check-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span class="privacy-text" id="privacy_pt_3">Chat 48 घंटे में खुद delete हो जाती है</span>
+              </div>
+
+              <!-- Point 4 -->
+              <div class="privacy-item">
+                <span class="privacy-check-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span class="privacy-text" id="privacy_pt_4">Location? सिर्फ शहर का नाम — GPS नहीं</span>
+              </div>
+
+              <!-- Point 5 -->
+              <div class="privacy-item">
+                <span class="privacy-check-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span class="privacy-text" id="privacy_pt_5">DPDP Act 2023 पूरी तरह follow करते हैं</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="section reveal" id="pricing">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" id="pricing_title_text">एक वड़ा पाव की कीमत में बैग secure करो।</h2>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Card 1 (basic) -->
+          <article class="pricing-card">
+            <div class="pricing-name font-hindi" id="price_pkg_1_title">साधारण स्टीकर</div>
+            
+            <div class="pricing-val-container">
+              <span class="pricing-currency">₹</span>
+              <span class="pricing-price">49</span>
+              <span class="pricing-period" id="price_pkg_1_period">/ pack</span>
+            </div>
+
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_1_f1">2 stickers</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_1_f2">Basic protection</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_1_f3">1 item registration</span>
+              </li>
+            </ul>
+
+            <a href="#waitlist" class="btn btn-outline pricing-btn" id="price_pkg_1_btn">पहले बुक करें</a>
+          </article>
+
+          <!-- Card 2 (featured) -->
+          <article class="pricing-card featured">
+            <div class="featured-badge" id="price_pkg_2_badge">सबसे ज़्यादा बिकता है</div>
+            <div class="pricing-name font-hindi" id="price_pkg_2_title">Waterproof स्टीकर</div>
+            
+            <div class="pricing-val-container">
+              <span class="pricing-currency">₹</span>
+              <span class="pricing-price">99</span>
+              <span class="pricing-period" id="price_pkg_2_period">/ pack</span>
+            </div>
+
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_2_f1">3 waterproof stickers</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_2_f2">Rain/sweat proof</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_2_f3">1+ year durability</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_2_f4">Priority notification</span>
+              </li>
+            </ul>
+
+            <a href="#waitlist" class="btn btn-primary pricing-btn" id="price_pkg_2_btn">Waitlist से जुड़ें</a>
+          </article>
+
+          <!-- Card 3 (premium) -->
+          <article class="pricing-card">
+            <div class="pricing-name font-hindi" id="price_pkg_3_title">Bag Tag</div>
+            
+            <div class="pricing-val-container">
+              <span class="pricing-currency">₹</span>
+              <span class="pricing-price">149</span>
+              <span class="pricing-period" id="price_pkg_3_period">/ tag</span>
+            </div>
+
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_3_f1">1 keychain tag</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_3_f2">Bag chain mein lagao</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_3_f3">Transfer karo bag se bag</span>
+              </li>
+              <li class="pricing-feature">
+                <span class="pricing-feature-check">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span id="price_pkg_3_f4">Lifetime use</span>
+              </li>
+            </ul>
+
+            <a href="#waitlist" class="btn btn-outline pricing-btn" id="price_pkg_3_btn">पहले बुक करें</a>
+          </article>
+        </div>
+
+        <p class="pricing-footer-note" id="price_pkg_footer">
+          हर pack में: QR code + Anonymous ID + App access. कोई hidden charge नहीं।
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section reveal" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" id="faq_main_title">अक्सर पूछे जाने वाले सवाल</h2>
+        </div>
+
+        <div class="faq-list">
+          <!-- FAQ 1 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span class="faq-question font-hindi" id="faq_q1">क्या QR scan करने वाले को मेरा नंबर मिल जाएगा?</span>
+              <svg class="faq-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-answer" id="faq_a1">
+                बिल्कुल नहीं। Scanner को सिर्फ एक message box दिखता है — आपका नाम, नंबर, address — कुछ नहीं। आपको notification आती है, आप decide करते हैं।
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span class="faq-question font-hindi" id="faq_q2">अगर कोई fake QR लगा दे?</span>
+              <svg class="faq-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-answer" id="faq_a2">
+                हर QR cryptographically signed है। Fake QR automatically detect होता है और scanner को warning मिलती है।
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span class="faq-question font-hindi" id="faq_q3">मिलने वाले को app download करना होगा?</span>
+              <svg class="faq-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-answer" id="faq_a3">
+                नहीं। बस camera से QR scan करो — browser में directly message box खुल जाता है। ₹5000 वाले Android phone पर भी।
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span class="faq-question font-hindi" id="faq_q4">क्या मेरा Aadhaar लगेगा signup में?</span>
+              <svg class="faq-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-answer" id="faq_a4">
+                सिर्फ phone number से OTP verification। Aadhaar, PAN, कोई government ID नहीं माँगते। कभी नहीं।
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span class="faq-question font-hindi" id="faq_q5">अगर बैग फिर भी नहीं मिला?</span>
+              <svg class="faq-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-answer" id="faq_a5">
+                हम connection देते हैं, guarantee नहीं। लेकिन ₹49 में एक बार भी काम आया तो हजारों रुपये बच जाते हैं।
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist Section -->
+    <section class="section reveal" id="waitlist" style="padding-top: 50px;">
+      <div class="container">
+        <div class="waitlist-section">
+          <div class="waitlist-wrapper">
+            <!-- Form Block -->
+            <div id="waitlist-form-block">
+              <h2 class="waitlist-title font-hindi" id="waitlist_head">अभी नाम दर्ज करो</h2>
+              <p class="waitlist-subtitle font-hindi" id="waitlist_sub">पहले 500 लोगों को 50% discount + free extra sticker मिलेगा</p>
+
+              <form class="waitlist-form" id="actual-waitlist-form">
+                <div class="form-group-flex">
+                  <div class="form-control-block">
+                    <label class="form-label-custom" for="commuter-name" id="label_your_name">आपका नाम</label>
+                    <input type="text" id="commuter-name" class="input-field" placeholder="Name" required />
+                  </div>
+                  
+                  <div class="form-control-block">
+                    <label class="form-label-custom" for="commuter-email" id="label_email">Email Address</label>
+                    <input type="email" id="commuter-email" class="input-field" placeholder="Email" required />
+                  </div>
+
+                  <div class="form-control-block">
+                    <label class="form-label-custom" for="commuter-city" id="label_city">शहर का चुनाव करें</label>
+                    <select id="commuter-city" class="input-field select-field" required>
+                      <option value="" disabled selected id="input_city_placeholder">Mumbai, Delhi, Bhopal, etc.</option>
+                      <option value="Mumbai">Mumbai</option>
+                      <option value="Delhi">Delhi</option>
+                      <option value="Bhopal">Bhopal</option>
+                      <option value="Pune">Pune</option>
+                      <option value="Bangalore">Bangalore</option>
+                      <option value="Chennai">Chennai</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-block">
+                    <label class="form-label-custom" for="commuter-product" id="label_interest">दिलचस्पी किसमें है? (Product Interest)</label>
+                    <select id="commuter-product" class="input-field select-field" required>
+                      <option value="" disabled selected id="input_prod_placeholder">का चुनाव करें...</option>
+                      <option value="Simple Sticker" id="input_prod_opt1">साधारण स्टीकर (₹49)</option>
+                      <option value="Waterproof Sticker" id="input_prod_opt2">Waterproof स्टीकर (₹99)</option>
+                      <option value="Bag Tag" id="input_prod_opt3">Bag Tag (₹149)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn submit-button font-hindi" id="submit-loader-btn">
+                  <span id="submit_btn_text">Waitlist से जुड़ें →</span>
+                </button>
+              </form>
+
+              <p class="form-note" id="waitlist_spam_note">कोई spam नहीं। सिर्फ launch का एक message।</p>
+            </div>
+
+            <!-- Success Card -->
+            <div class="success-widget" id="waitlist-success-card">
+              <div class="success-checkmark">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <h3 class="success-title-text font-hindi" id="success-header">शुक्रिया! आप list में हैं।</h3>
+              <p class="success-subtitle font-hindi" id="success-subtext">सुरक्षित कर लिया गया है। 🎉</p>
+              <button class="btn btn-outline" style="margin-top: 18px; width: 100%; height: 44px; font-size: 14px;" id="reset-waitlist-btn">दूसरा नाम जोड़ें</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <div class="logo">
+              <span class="logo-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </span>
+              <span>Lost<span class="logo-accent">Found</span></span>
+            </div>
+            <p class="footer-tagline-text font-hindi" id="footer_tagline">खोया हुआ? मिल जाएगा।</p>
+          </div>
+
+          <div class="footer-nav">
+            <div class="footer-col">
+              <span class="footer-col-header" id="footer_legal">Legal</span>
+              <span class="footer-anchor font-hindi" id="privacy-trigger"><span id="footer_privacy_text">Privacy Policy</span></span>
+              <span class="footer-anchor font-hindi" id="terms-trigger"><span id="footer_terms_text">Terms of Service</span></span>
+            </div>
+            <div class="footer-col">
+              <span class="footer-col-header" id="footer_co">Company</span>
+              <span class="footer-anchor font-hindi" id="contact-trigger"><span id="footer_contact_text">Contact</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span class="footer-copy-text">© 2024 LostFound. AG Apps. Mumbai, India.</span>
+          <span class="footer-disclaimer-text font-hindi" id="footer_badge_note">
+            हम Aadhaar, PAN या किसी government ID को कभी collect, store या process नहीं करते।
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal for Privacy Policy -->
+    <div class="modal-backplate" id="privacy-modal">
+      <div class="modal-sheet">
+        <button class="modal-dismiss" id="privacy-close-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h3 class="modal-title-header font-hindi" id="modal_privacy_title">Privacy Policy</h3>
+        <div class="modal-body modal-article" id="modal_privacy_body">
+          <p>हम भारतीय यात्रियों की गोपनीयता को सर्वोपरि मानते हैं।</p>
+          <div class="modal-section-title">1. डेटा संग्रहण</div>
+          <p>हम केवल आपका मोबाइल नंबर और नाम संग्रह करते हैं ताकि ज़रूरत पड़ने पर आपको बैग मिलने का सुरक्षित संदेश भेजा जा सके। हम आधार कार्ड, पैन कार्ड या कोई अन्य सरकारी दस्तावेज़ कभी नहीं मांगते।</p>
+          <div class="modal-section-title">2. अनाम संपर्क (Anonymous Chat)</div>
+          <p>समान मिलने वाले और आपके बीच की बातचीत पूरी तरह से अनाम रखी जाती है। चैट संदेश 48 घंटे के भीतर सिस्टम से स्थायी रूप से हटा दिए जाते हैं।</p>
+          <div class="modal-section-title">3. लोकेशन गोपनीयता</div>
+          <p>हम आपके सटीक जीपीएस अक्षांश-रेखांश को ट्रैक नहीं करते। केवल शहर का नाम संकलित किया जाता है ताकि यह मालूम हो सके कि खोया बैग किस स्टेशन या स्टेशन दायरे में पाया गया।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Terms of Service -->
+    <div class="modal-backplate" id="terms-modal">
+      <div class="modal-sheet">
+        <button class="modal-dismiss" id="terms-close-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h3 class="modal-title-header font-hindi" id="modal_terms_title">Terms of Service</h3>
+        <div class="modal-body modal-article" id="modal_terms_body">
+          <p>LostFound सिस्टम का उपयोग करने के नियम संक्षेप में:</p>
+          <div class="modal-section-title">1. सेवा की प्रकृति</div>
+          <p>LostFound क्यूआर कोड तकनीक के माध्यम से बैग ढूंढने वाले और असल मालिक के बीच संपर्क स्थापित करने का साधन प्रदान करता है। हम बैग की १००% वापसी की कानूनी गारंटी नहीं दे सकते, लेकिन संचार को आसान बनाते हैं।</p>
+          <div class="modal-section-title">2. उपयोगकर्ता आचरण</div>
+          <p>कृपया खोए हुए सामान के विषय में मिलने वाले यात्री से शालीनतापूर्वक बात करें। किसी भी प्रकार की धोखाधड़ी, गलत क्यूआर प्रिंटिंग, या असामाजिक गतिविधियों पर आपका खाता निरस्त कर दिया जाएगा।</p>
+          <div class="modal-section-title">3. शुल्क एवं भुगतान</div>
+          <p>खरीदा गया स्टीकर लाइफटाइम वैध रहता है। ₹49 साधारण, और ₹99 वाटरप्रूफ स्टीकर के लिए भुगतान अंतिम माना जाएगा।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Contact -->
+    <div class="modal-backplate" id="contact-modal">
+      <div class="modal-sheet">
+        <button class="modal-dismiss" id="contact-close-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h3 class="modal-title-header font-hindi" id="modal_contact_title">हमसे संपर्क करें (Contact Us)</h3>
+        <div class="modal-body modal-article" id="modal_contact_body">
+          <p>यदि आपके पास कोई प्रश्न, सुझाव या सुरक्षा शिकायत है, तो आप हमारी मुंबई टीम से सीधे संपर्क कर सकते हैं:</p>
+          <p><strong>Email Address:</strong> support@lostfound.in / supportagapps@gmail.com</p>
+          <p><strong>Office:</strong> LostFound Central Office, Andheri East, Mumbai, MH, India.</p>
+          <p>किन्हीं भी क्यूआर प्रश्नों के लिए हमारी सपोर्ट टीम २४ घंटे के अंदर जवाब देगी।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Sandbox & Developer Console (Production Ready Tracker) -->
+    <button class="admin-pill-btn" id="admin-pill-trigger">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Dev Toolbar & Submissions</span>
+    </button>
+
+    <div class="admin-panel-card" id="admin-panel-card">
+      <div class="admin-panel-header">
+        <div class="admin-panel-title">
+          <svg style="color:#1D9E75" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          Developer Console / Admin
+        </div>
+        <button class="admin-close" id="admin-panel-close" aria-label="Close panel">×</button>
+      </div>
+      <div class="admin-panel-body">
+        
+        <div class="admin-section">
+          <div class="admin-section-title">Email Routing Configuration</div>
+          <div class="admin-card-inner">
+            <p style="margin-bottom: 12px;"><strong>Target Email:</strong> <span style="font-family:monospace; background:#121314; padding:3px 6px; border-radius:4px; color:#ffb74d; font-weight: 600;">testagapps25@gmail.com</span></p>
+            
+            <div style="margin-bottom: 14px;">
+              <label style="font-size:11px; color:#8e9297; text-transform:uppercase; font-weight:700; margin-bottom:6px; display:block;">Select Routing Option:</label>
+              <select id="router-service-select" class="admin-input" style="width:100%; height:34px; font-size:12px; font-weight:600; background:#121314;">
+                <option value="formsubmit">FormSubmit.co (Recommended - No key/setup needed! 🚀)</option>
+                <option value="web3forms">Web3Forms (API Key based 🔑)</option>
+                <option value="simulated">Local Simulation Mode (Local Cache Only 🗄️)</option>
+              </select>
+            </div>
+
+            <!-- FormSubmit Info Panel (Completely automated) -->
+            <div id="cfg-formsubmit" class="router-config-group">
+              <p style="font-size:12px; color:#ccc;"><strong>Direct Route & Verification Free:</strong> No tedious forms or website creation required! Works out-of-the-box using direct encrypted AJAX.</p>
+              <p style="font-size:11px; color:#9fffd4; margin-top:8px; line-height:1.4;">💡 <strong>How to activate:</strong> Just submit any test email via the waitlist form. On the first submission, FormSubmit will send a confirmation email to <strong>testagapps25@gmail.com</strong>. Click "Activate Form" in that email, and all future entries will arrive instantly in your inbox!</p>
+            </div>
+
+            <!-- Web3Forms Info Panel (Key required) -->
+            <div id="cfg-web3forms" class="router-config-group" style="display:none;">
+              <p style="font-size:12px; color:#ccc; margin-bottom:6px;">Web3Forms requires creating a container and copy-pasting an Access Key.</p>
+              <ol style="margin-left: 14px; margin-bottom:10px; color:#aaa; font-size:11px; line-height:1.5;">
+                <li>Visit <a href="https://web3forms.com/#start" target="_blank" style="color:var(--color-primary); font-weight:600; text-decoration:underline;">web3forms.com/#start</a></li>
+                <li>Enter your target email <strong>testagapps25@gmail.com</strong></li>
+                <li>Retrieve the key from your inbox & paste it below:</li>
+              </ol>
+              <div class="admin-input-group">
+                <input type="password" id="dev-web3forms-key" class="admin-input" placeholder="Paste Web3Forms Access Key..." />
+                <button class="admin-btn" id="save-web3forms-key">Save Key</button>
+              </div>
+            </div>
+
+            <!-- Simulation Info Panel -->
+            <div id="cfg-simulated" class="router-config-group" style="display:none;">
+              <p style="font-size:12px; color:#ff9800; line-height:1.4;"><strong>Simulation Mode:</strong> Submissions are logged on your browser's local cache but won't send emails to testagapps25@gmail.com.</p>
+            </div>
+
+            <div id="key-status-text" style="font-size:11px; margin-top:12px; padding-top:10px; border-top:1px solid #33363a; color:#8e9297; font-weight:600;">
+              Checking status...
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <div style="display:flex; justify-content:space-between; align-items:center;" class="admin-section-title">
+            <span>Waitlist Database (Local Cache)</span>
+            <span class="admin-badge" id="submissions-count-badge">0 Submissions</span>
+          </div>
+          <div class="admin-card-inner">
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <button class="admin-btn admin-btn-secondary" id="download-submissions-csv">
+                📥 Download CSV file
+              </button>
+              <button class="admin-btn admin-btn-secondary" id="clear-submissions-db" style="background:#d32f2f; border-color:#d32f2f; color:#fff;">
+                🗑️ Clear All
+              </button>
+            </div>
+
+            <div class="admin-table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email Address</th>
+                    <th>City Joined</th>
+                    <th>Interest</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-table-body">
+                  <tr>
+                    <td colspan="4" style="text-align:center; color:#8e9297; padding: 12px;">No one has joined yet. Test the waitlist form!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      // Bilingual Language Translations Database
+      const TRANSLATIONS = {
+        hi: {
+          nav_how: "कैसे काम करता है?",
+          nav_privacy: "प्राइवेसी और सुरक्षा",
+          nav_pricing: "कीमत",
+          nav_faq: "सवाल-जवाब",
+          nav_cta: "Waitlist से जुड़ें",
+          mobile_how: "कैसे काम करता है?",
+          mobile_privacy: "प्राइवेसी और सुरक्षा",
+          mobile_pricing: "कीमत",
+          mobile_faq: "सवाल-जवाब",
+          mobile_cta: "Waitlist से जुड़ें",
+          hero_tagline: "भारत का पहला प्राइवेट लॉस्ट एंड फाउंड नेटवर्क 🔒",
+          hero_heading: "सफर में बैग छूट गया?",
+          hero_subheading: "अब आसानी से वापस मिलेगा — बिना नंबर दिखाए।",
+          hero_desc: "आपके बैग पर बस एक ₹49 का QR स्टीकर। जिसे भी मिलेगा, वह स्कैन करेगा और आपको नोटिफिकेशन आएगी। चैट एकदम गुमनाम होगी। किसी ऐप की ज़रूरत नहीं!",
+          hero_join_btn: "Waitlist से जुड़ें →",
+          hero_learn_btn: "कैसे काम करता है?",
+          hero_social: "मुंबई, दिल्ली, भोपाल के 340+ लोग पहले से ही waitlist पर हैं 🔒",
+          features_title: "यह कैसे काम करता है? सिर्फ 3 आसान स्टेप्स।",
+          feat_1_title: "स्टीकर लगाओ",
+          feat_1_desc: "इसे एक बार लगाएँ, यह हमेशा के लिए रहेगा। आप इसे बैग की चेन पर या बैग के बाहर चिपका सकते हैं। यह पूरी तरह से पानी और धूप से सुरक्षित है।",
+          feat_2_title: "कोई भी स्कैन करे",
+          feat_2_desc: "स्कैन करने वाले को किसी ऐप की ज़रूरत नहीं है। बस अपना फ़ोन का कैमरा खोलें और स्कैन करें — सीधे ब्राउज़र में एक सुरक्षित चैट खुल जाएगी।",
+          feat_3_title: "तुरंत नोटिफिकेशन पाएं",
+          feat_3_desc: "आपकी पहचान और मोबाइल नंबर पूरी तरह सुरक्षित रहेगा। एक गुमनाम (anonymous) चैट के जरिए बात करें और अपना बैग सुरक्षित वापस पाएं।",
+          privacy_badge_text: "यात्री प्राइवेसी सुरक्षा",
+          privacy_heading: "आपकी प्राइवेसी हमारी पहली जिम्मेदारी है।",
+          privacy_body: "भारतीय रेलवे व बसों में सफर करने वाले करोड़ों यात्रियों की सुरक्षा को ध्यान में रखते हुए, हमने LostFound को पूरी तरह से सुरक्षित बनाया है। आपका नंबर या पता किसी अजनबी को कभी नहीं दिखता।",
+          privacy_pt_1: "हम आपसे कोई आधार या पैन कार्ड नहीं मांगते",
+          privacy_pt_2: "आपका असली मोबाइल नंबर किसी को नहीं दिखता",
+          privacy_pt_3: "सुरक्षा के लिए 48 घंटे में चैट अपने आप डिलीट हो जाती है",
+          privacy_pt_4: "सिर्फ शहर का नाम दिखता है — कोई लाइव GPS ट्रैकिंग नहीं",
+          privacy_pt_5: "डेटा सुरक्षा कानून (DPDP Act 2023) का पूरी तरह से पालन",
+          pricing_title_text: "एक वड़ा पाव की कीमत में अपने बैग को सुरक्षित करें।",
+          price_pkg_1_title: "साधारण स्टीकर",
+          price_pkg_1_period: "/ पैक",
+          price_pkg_1_f1: "2 QR स्टीकर",
+          price_pkg_1_f2: "बेसिक सुरक्षा",
+          price_pkg_1_f3: "1 बैग का रजिस्ट्रेशन",
+          price_pkg_1_btn: "अभी रिज़र्व करें",
+          price_pkg_2_badge: "सबसे ज़्यादा बिकने वाला 🔥",
+          price_pkg_2_title: "वाटरप्रूफ स्टीकर",
+          price_pkg_2_period: "/ पैक",
+          price_pkg_2_f1: "3 मजबूत वाटरप्रूफ स्टीकर",
+          price_pkg_2_f2: "बारिश और धूल से सुरक्षित",
+          price_pkg_2_f3: "1 साल से ज्यादा चलेगा",
+          price_pkg_2_f4: "प्राथमिक (Priority) नोटिफिकेशन",
+          price_pkg_2_btn: "Waitlist से जुड़ें",
+          price_pkg_3_title: "प्रीमियम बैग टैग",
+          price_pkg_3_period: "/ टैग",
+          price_pkg_3_f1: "1 मजबूत मेटल टैग",
+          price_pkg_3_f2: "बैग की चेन में आसानी से लगाएं",
+          price_pkg_3_f3: "एक बैग से दूसरे बैग में बदलें",
+          price_pkg_3_f4: "सालों-साल चलने वाला रिज़ाइन",
+          price_pkg_3_btn: "अभी रिज़र्व करें",
+          price_pkg_footer: "हर पैक में शामिल है: QR कोड + आपकी अपनी गुमनाम ID + ऐप का पूरा एक्सेस। कोई और छुपा हुआ खर्ज नहीं।",
+          faq_main_title: "अक्सर पूछे जाने वाले सवाल",
+          faq_q1: "क्या QR स्कैन करने वाले को मेरा मोबाइल नंबर मिल जाएगा?",
+          faq_a1: "बिल्कुल नहीं। जो स्कैन करेगा उसे सिर्फ एक सुरक्षित मैसेज बॉक्स दिखेगा। आपका नाम, नंबर, या घर का पता उसे कभी नहीं दिखेगा। बैग वापस लेने के लिए आप खुद तय करते हैं कि कहाँ मिलना है।",
+          faq_q2: "अगर किसी ने नकली QR चिपका दिया तो?",
+          faq_a2: "हमारा हर QR कोड एक क्रिप्टोग्राफिक सिग्नेचर के साथ आता है। अगर कोई नकली QR इस्तेमाल करता है तो स्कैनर को तुरंत एक चेतावनी (warning) दी जाती है।",
+          faq_q3: "क्या मिलने वाले इंसान को ऐप डाउनलोड करना पड़ेगा?",
+          faq_a3: "नहीं। जो इंसान बैग ढूंढेगा, वह अपने फ़ोन के सामान्य कैमरे या Google Lens से स्कैन कर सकता है। सीधे ब्राउज़र में चैट खुलेगी, जो किसी भी बेसिक स्मार्टफोन पर आसानी से चलती है।",
+          faq_q4: "क्या रिज़र्वेशन या साइन-अप में मेरा आधार कार्ड लगेगा?",
+          faq_a4: "नहीं। हम सिर्फ आपके फ़ोन नंबर पर OTP भेजकर अकाउंट बनाते हैं। आधार, पैन या कोई भी सरकारी ID देने की कोई आवश्यकता नहीं है।",
+          faq_q5: "क्या इस बात की गारंटी है कि मुझे बैग मिलेगा ही?",
+          faq_a5: "हम आपको सीधे उस इंसान से जोड़ने का एक सुरक्षित रास्ता और मौका देते हैं जिसे बैग मिला है। हम 100% गारंटी नहीं दे सकते, लेकिन मात्र ₹49 के खर्च में अगर एक बार भी बैग वापस मिल जाए तो हज़ारों का नुकसान बच सकता है।",
+          waitlist_head: "आज ही अपना स्टीकर रिज़र्व करें",
+          waitlist_sub: "अभी जुड़ने वाले पहले 500 लोगों को 50% की विशेष छूट + एक अतिरिक्त स्टीकर मुफ़्त मिलेगा!",
+          label_your_name: "आपका नाम",
+          label_email: "आपका ईमेल पता",
+          label_city: "अपना शहर चुनें",
+          input_city_placeholder: "शहर का चुनाव करें (मुंबई, दिल्ली, भोपाल...)",
+          label_interest: "आप किस प्रोडक्ट में दिलचस्पी रखते हैं?",
+          input_prod_placeholder: "स्टीकर का प्रकार चुनें...",
+          input_prod_opt1: "साधारण QR स्टीकर (₹49)",
+          input_prod_opt2: "वाटरप्रूफ QR स्टीकर (₹99)",
+          input_prod_opt3: "की-चेन बैग टैग (₹149)",
+          submit_btn_text: "Waitlist से जुड़ें →",
+          waitlist_spam_note: "हम कभी स्पैम नहीं भेजते। लॉन्च होने पर आपको बस 1 मैसेज मिलेगा।",
+          success_header_text: "बहुत-बहुत धन्यवाद! आप लिस्ट में जुड़ चुके हैं।",
+          success_subtext_saved: "आपकी जानकारी सुरक्षित रूप से सेव कर ली गई है! 🎉",
+          reset_waitlist_btn_text: "किसी और का नाम जोड़ें",
+          footer_tagline: "कुछ खो गया? अब वापस मिल जायेगा।",
+          footer_legal: "कानूनी जानकारी",
+          footer_privacy_text: "गोपनीयता नीति (Privacy Policy)",
+          footer_terms_text: "सेवा की शर्तें (Terms of Service)",
+          footer_co: "कंपनी",
+          footer_contact_text: "संपर्क करें",
+          footer_badge_note: "हम आपके किसी भी सरकारी दस्तावेज़ (आधार, पैन) या बायोमेट्रिक डेटा को स्टोर नहीं करते हैं।"
+        },
+        en: {
+          nav_how: "How It Works",
+          nav_privacy: "Privacy & Trust",
+          nav_pricing: "Pricing",
+          nav_faq: "FAQs",
+          nav_cta: "Join Waitlist",
+          mobile_how: "How It Works",
+          mobile_privacy: "Privacy & Trust",
+          mobile_pricing: "Pricing",
+          mobile_faq: "FAQs",
+          mobile_cta: "Join Waitlist",
+          hero_tagline: "India's 1st Privacy-First Lost & Found Network 🔒",
+          hero_heading: "Lost your bag in physical transit?",
+          hero_subheading: "Now get it back — anonymously and instantly.",
+          hero_desc: "A ₹49 QR sticker on your bag. Finder scans → you get notified. Anonymously via secure chat. No app download needed.",
+          hero_join_btn: "Join Waitlist →",
+          hero_learn_btn: "How It Works",
+          hero_social: "Over 340+ commuters from Mumbai, Delhi, Bhopal on the waitlist 🔒",
+          features_title: "How It Works? As Simple As 1-2-3.",
+          feat_1_title: "Apply the QR Sticker",
+          feat_1_desc: "Stash it onto your bag chain or luggage exterior. Highly durable and fully water-resistant.",
+          feat_2_title: "Scan to Communicate",
+          feat_2_desc: "The finder needs no complex app installation. They simply open camera and scan to chat.",
+          feat_3_title: "Get Notified Instantly",
+          feat_3_desc: "Your phone number stays strictly hidden. Chat anonymously to coordinate safe collection.",
+          privacy_badge_text: "Commuter Privacy Lock",
+          privacy_heading: "Your Privacy Is Our Eternal Mandate.",
+          privacy_body: "Designed specifically for millions of railway and bus commuters, LostFound offers high anonymity. We never expose your personal phone, address, or coordinates to anyone.",
+          privacy_pt_1: "No intrusive identity tracking — No Aadhaar or PAN",
+          privacy_pt_2: "Your real phone number remains invisible to finders",
+          privacy_pt_3: "Disposal of interaction logs after 48 hours",
+          privacy_pt_4: "Station/City tags only — No active GPS tracing",
+          privacy_pt_5: "DPDP Act 2023 architecture fully maintained",
+          pricing_title_text: "Secure your belongings for the price of a Vada Pav.",
+          price_pkg_1_title: "Standard Sticker",
+          price_pkg_1_period: "/ pack",
+          price_pkg_1_f1: "2 QR Stickers",
+          price_pkg_1_f2: "Basic identity security",
+          price_pkg_1_f3: "1 baggage registration slot",
+          price_pkg_1_btn: "Book Early",
+          price_pkg_2_badge: "MOST POPULAR CHOICE 🔥",
+          price_pkg_2_title: "Waterproof Sticker",
+          price_pkg_2_period: "/ pack",
+          price_pkg_2_f1: "3 Robust Waterproof Stickers",
+          price_pkg_2_f2: "Resistant to weather, rain & sweat",
+          price_pkg_2_f3: "1+ year of intense layout durability",
+          price_pkg_2_f4: "Priority cloud notifications",
+          price_pkg_2_btn: "Join Waitlist",
+          price_pkg_3_title: "Premium Bag Tag",
+          price_pkg_3_period: "/ tag",
+          price_pkg_3_f1: "1 heavy metal luggage tag",
+          price_pkg_3_f2: "Clip it with ease onto bag chains",
+          price_pkg_3_f3: "Transferable across bags easily",
+          price_pkg_3_f4: "Lifetime durable use",
+          price_pkg_3_btn: "Book Early",
+          price_pkg_footer: "All packets include: QR codes + Anonymous ID routing + App access. Zero hidden charges.",
+          faq_main_title: "Frequently Asked Questions",
+          faq_q1: "Will the finder see my mobile number upon scanning?",
+          faq_a1: "Absolutely not. They are only presented with a secure browser chat terminal. Your numbers and locations remain entirely invisible.",
+          faq_q2: "What if someone prints/tampered fake QR labels?",
+          faq_a2: "Every QR code contains solid cryptographic signatures. Untrusted codes show clear browser warnings to protective scanners.",
+          faq_q3: "Does the scanner need to download any application?",
+          faq_a3: "No. The finder scans via standard Google Lens or Camera app, opening direct secure chats instantly on custom low-budget Android devices.",
+          faq_q4: "Do you require Aadhaar authentication for signup?",
+          faq_a4: "Never. Only lightweight OTP mobile validation is required. No governmental databases are touched during onboarding.",
+          faq_q5: "Does this guarantee retrieval of my item?",
+          faq_a5: "We guarantee safe communication corridors, which immensely accelerates manual retrieval for ₹49.",
+          waitlist_head: "Reserve Your Stickers Today",
+          waitlist_sub: "Get 50% discount and a complimentary extra companion sticker if you join now",
+          label_your_name: "Your Name",
+          label_email: "Email Address",
+          label_city: "Select Transit Location",
+          input_city_placeholder: "Select your city (Mumbai, Delhi, Bhopal...)",
+          label_interest: "Which product interests you?",
+          input_prod_placeholder: "Choose sticker type...",
+          input_prod_opt1: "Standard QR Sticker (₹49)",
+          input_prod_opt2: "Waterproof QR Sticker (₹99)",
+          input_prod_opt3: "Keychain Bag Tag (₹149)",
+          submit_btn_text: "Join Waitlist →",
+          waitlist_spam_note: "No spam. Only a single notification ping upon official launching.",
+          success_header_text: "Thank you! You're on the list.",
+          success_subtext_saved: "Your information has been successfully saved! 🎉",
+          reset_waitlist_btn_text: "Add Another Person",
+          footer_tagline: "Lost something? Get it back.",
+          footer_legal: "Legal Info",
+          footer_privacy_text: "Privacy Policy",
+          footer_terms_text: "Terms of Service",
+          footer_co: "Company",
+          footer_contact_text: "Contact",
+          footer_badge_note: "We do not store government IDs or collect unauthorized biometric data."
+        }
+      };
+
+      // State managers
+      let currentLang = localStorage.getItem('lostfound_language') || 'en';
+
+      const updateUILanguage = (lang) => {
+        const trans = TRANSLATIONS[lang];
+        if (!trans) return;
+
+        localStorage.setItem('lostfound_language', lang);
+        currentLang = lang;
+
+        // Apply transition class to elements for smooth cross-fading
+        const textElements = Object.keys(trans).map(id => document.getElementById(id)).filter(Boolean);
+        textElements.forEach(el => el.style.opacity = '0');
+        
+        setTimeout(() => {
+          // Apply HTML structure typography style bindings
+          if (lang === 'en') {
+            document.body.classList.remove('hindi-font');
+            document.body.classList.add('english-font');
+          } else {
+            document.body.classList.remove('english-font');
+            document.body.classList.add('hindi-font');
+          }
+
+          // Loop translation slots
+          for (const [id, value] of Object.entries(trans)) {
+            const el = document.getElementById(id);
+            if (el) {
+              if (el.tagName === 'INPUT') {
+                el.placeholder = value;
+              } else if (el.tagName === 'OPTION') {
+                el.textContent = value;
+              } else {
+                el.textContent = value;
+              }
+            }
+          }
+
+          // Toggle UI text nodes
+          const activeLabel = lang === 'hi' ? 'हिंदी (HINDI)' : 'ENGLISH';
+          const desktopTriggerLabel = document.getElementById('lang-label');
+          if (desktopTriggerLabel) desktopTriggerLabel.textContent = activeLabel;
+
+          const mobileTriggerLabel = document.getElementById('lang-label-mobile');
+          if (mobileTriggerLabel) mobileTriggerLabel.textContent = activeLabel;
+
+          // Re-align modal titles
+          if (lang === 'en') {
+            document.getElementById('modal_privacy_title').textContent = "Privacy Policy";
+            document.getElementById('modal_terms_title').textContent = "Terms of Service";
+            document.getElementById('modal_contact_title').textContent = "Contact Us";
+          } else {
+            document.getElementById('modal_privacy_title').textContent = "गोपनीयता नीति (Privacy Policy)";
+            document.getElementById('modal_terms_title').textContent = "सेवा की शर्तें (Terms of Service)";
+            document.getElementById('modal_contact_title').textContent = "संपर्क करें (Contact Us)";
+          }
+
+          // Force reflow and restore opacity
+          textElements.forEach(el => {
+            el.style.transition = 'opacity 0.4s ease';
+            el.style.opacity = '1';
+          });
+          
+          // Re-trigger visual status check
+          checkWaitlistStatus();
+        }, 300); // Wait for fade-out to complete
+      };
+
+      // Sticky Navigation on Scroll
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      });
+
+      // Mobile Hamburger Navigation Toggle
+      const menuToggleBtn = document.getElementById('menu-toggle-btn');
+      const mobileMenuDrawer = document.getElementById('mobile-menu-drawer');
+
+      menuToggleBtn.addEventListener('click', () => {
+        const isOpen = mobileMenuDrawer.classList.toggle('open');
+        menuToggleBtn.classList.toggle('active', isOpen);
+      });
+
+      // Close mobile drawer when any link is clicked
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link, .mobile-menu .btn');
+      mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenuDrawer.classList.remove('open');
+          menuToggleBtn.classList.remove('active');
+        });
+      });
+
+      // Smooth Scroll For Navigation Links
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            const navbarHeight = 72;
+            const elementOffset = targetElement.getBoundingClientRect().top + window.pageYOffset;
+            window.scrollTo({
+              top: elementOffset - navbarHeight,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+
+      // Interactive FAQ Accordions
+      const faqTriggers = document.querySelectorAll('.faq-trigger');
+      faqTriggers.forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.faq-item');
+          const isActive = item.classList.contains('active');
+
+          // Close other open accordions
+          document.querySelectorAll('.faq-item').forEach(otherItem => {
+            if (otherItem !== item) {
+              otherItem.classList.remove('active');
+              otherItem.querySelector('.faq-trigger').setAttribute('aria-expanded', 'false');
+            }
+          });
+
+          // Toggle current
+          if (isActive) {
+            item.classList.remove('active');
+            trigger.setAttribute('aria-expanded', 'false');
+          } else {
+            item.classList.add('active');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // Scroll Reveal Animations Using IntersectionObserver
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.15
+      });
+      
+      document.querySelectorAll('.reveal').forEach(element => {
+        revealObserver.observe(element);
+      });
+
+      // Waitlist Form Local Persistence, Cache Database, and Web3Forms Gmail Router
+      const actualWaitlistForm = document.getElementById('actual-waitlist-form');
+      const waitlistFormBlock = document.getElementById('waitlist-form-block');
+      const waitlistSuccessCard = document.getElementById('waitlist-success-card');
+      const submitLoaderBtn = document.getElementById('submit-loader-btn');
+      const resetWaitlistBtn = document.getElementById('reset-waitlist-btn');
+
+      // Admin Panel Elements
+      const adminPillTrigger = document.getElementById('admin-pill-trigger');
+      const adminPanelCard = document.getElementById('admin-panel-card');
+      const adminPanelClose = document.getElementById('admin-panel-close');
+      const routerServiceSelect = document.getElementById('router-service-select');
+      const cfgFormSubmit = document.getElementById('cfg-formsubmit');
+      const cfgWeb3Forms = document.getElementById('cfg-web3forms');
+      const cfgSimulated = document.getElementById('cfg-simulated');
+      const saveWeb3KeyBtn = document.getElementById('save-web3forms-key');
+      const web3KeyInput = document.getElementById('dev-web3forms-key');
+      const keyStatusText = document.getElementById('key-status-text');
+      const adminTableBody = document.getElementById('admin-table-body');
+      const submissionsCountBadge = document.getElementById('submissions-count-badge');
+      const clearSubmissionsDbBtn = document.getElementById('clear-submissions-db');
+      const downloadSubmissionsCsvBtn = document.getElementById('download-submissions-csv');
+
+      // Load Saved Routing Configuration & Access Keys
+      const loadSavedRouterConfig = () => {
+        // Default to formsubmit for zero-setup ease of use
+        const currentService = localStorage.getItem('lostfound_routing_provider') || 'formsubmit';
+        routerServiceSelect.value = currentService;
+
+        // Toggle info blocks
+        cfgFormSubmit.style.display = currentService === 'formsubmit' ? 'block' : 'none';
+        cfgWeb3Forms.style.display = currentService === 'web3forms' ? 'block' : 'none';
+        cfgSimulated.style.display = currentService === 'simulated' ? 'block' : 'none';
+
+        const savedKey = localStorage.getItem('lostfound_access_key') || '';
+        web3KeyInput.value = savedKey;
+
+        if (currentService === 'formsubmit') {
+          keyStatusText.innerHTML = '🚀 <strong>FormSubmit.co Active!</strong> Direct forwarding to <strong>testagapps25@gmail.com</strong> is active. (First submit will require 1-click email confirmation)';
+          keyStatusText.style.color = '#4caf50';
+        } else if (currentService === 'web3forms') {
+          if (savedKey) {
+            keyStatusText.innerHTML = '🟢 <strong>Web3Forms Active!</strong> Forwarding to <strong>testagapps25@gmail.com</strong> using Access Key.';
+            keyStatusText.style.color = '#4caf50';
+          } else {
+            keyStatusText.innerHTML = '🟡 <strong>Web3Forms Configuration:</strong> Key is blank. Please enter/save your Web3Forms Access Key above.';
+            keyStatusText.style.color = '#ff9800';
+          }
+        } else {
+          keyStatusText.innerHTML = '📴 <strong>Simulation Mode:</strong> Submissions are strictly saved in local cache below.';
+          keyStatusText.style.color = '#8e9297';
+        }
+      };
+
+      // Service Selection Event
+      routerServiceSelect.addEventListener('change', (e) => {
+        localStorage.setItem('lostfound_routing_provider', e.target.value);
+        loadSavedRouterConfig();
+      });
+
+      // Save Web3Forms Key
+      saveWeb3KeyBtn.addEventListener('click', () => {
+        const keyVal = web3KeyInput.value.trim();
+        if (keyVal) {
+          localStorage.setItem('lostfound_access_key', keyVal);
+          alert('Web3Forms Access Key saved!');
+        } else {
+          localStorage.removeItem('lostfound_access_key');
+          alert('Key cleared.');
+        }
+        loadSavedRouterConfig();
+      });
+
+      // HTML Escape Helper
+      const escapeHtml = (str) => {
+        if (!str) return '';
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+      };
+
+      // Refresh Submissions Table & Stats View
+      const refreshAdminDatabase = () => {
+        let submissions = [];
+        try {
+          submissions = JSON.parse(localStorage.getItem('lostfound_submissions_db') || '[]');
+        } catch(e) {}
+
+        submissionsCountBadge.textContent = `${submissions.length} Submissions`;
+
+        if (submissions.length === 0) {
+          adminTableBody.innerHTML = `
+            <tr>
+              <td colspan="4" style="text-align:center; color:#8e9297; padding: 16px;">No one has joined yet. Test the waitlist form outer UI!</td>
+            </tr>
+          `;
+          return;
+        }
+
+        // Render rows reversed so newest are on top
+        adminTableBody.innerHTML = submissions.slice().reverse().map(sub => `
+          <tr>
+            <td style="font-weight:600; color:#fff;">${escapeHtml(sub.name)}</td>
+            <td>${escapeHtml(sub.email)}</td>
+            <td>${escapeHtml(sub.city)}</td>
+            <td><span class="admin-badge success" style="font-size:9px; background:#1D9E75; color:#fff; padding:2px 5px;">${escapeHtml(sub.product || 'Simple')}</span></td>
+          </tr>
+        `).join('');
+      };
+
+      // Toggle Admin Console
+      adminPillTrigger.addEventListener('click', () => {
+        adminPanelCard.classList.toggle('active');
+        refreshAdminDatabase();
+      });
+
+      adminPanelClose.addEventListener('click', () => {
+        adminPanelCard.classList.remove('active');
+      });
+
+      // Clear Local database Cache
+      clearSubmissionsDbBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to clear your local submissions database cache?')) {
+          localStorage.removeItem('lostfound_submissions_db');
+          refreshAdminDatabase();
+        }
+      });
+
+      // Download Database as CSV File
+      downloadSubmissionsCsvBtn.addEventListener('click', () => {
+        let submissions = [];
+        try {
+          submissions = JSON.parse(localStorage.getItem('lostfound_submissions_db') || '[]');
+        } catch(e) {}
+
+        if (submissions.length === 0) {
+          alert('No submissions available to export yet. Sign up using the waitlist first!');
+          return;
+        }
+
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "Name,Email,City,Product Interest,Timestamp\n";
+
+        submissions.forEach(sub => {
+          const row = [
+            `"${(sub.name || '').replace(/"/g, '""')}"`,
+            `"${(sub.email || '').replace(/"/g, '""')}"`,
+            `"${(sub.city || '').replace(/"/g, '""')}"`,
+            `"${(sub.product || '').replace(/"/g, '""')}"`,
+            `"${(sub.timestamp || '').replace(/"/g, '""')}"`
+          ].join(",");
+          csvContent += row + "\n";
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `lostfound_waitlist_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      // Check if user has already signed up
+      const checkWaitlistStatus = () => {
+        const storedCommuter = localStorage.getItem('lostfound_commuter');
+        if (storedCommuter) {
+          try {
+            const parsedData = JSON.parse(storedCommuter);
+            
+            if (currentLang === 'hi') {
+              document.getElementById('success-header').textContent = `शुक्रिया ${parsedData.name}! आप list में हैं।`;
+              document.getElementById('success-subtext').textContent = "आपकी जानकारी सुरक्षित रूप से सेव कर ली गई है! 🎉";
+              document.getElementById('reset-waitlist-btn').textContent = "दूसरा नाम जोड़ें";
+            } else {
+              document.getElementById('success-header').textContent = `Thank you ${parsedData.name}! You're on the list.`;
+              document.getElementById('success-subtext').textContent = "Your information has been successfully saved! 🎉";
+              document.getElementById('reset-waitlist-btn').textContent = "Add Another Person";
+            }
+            
+            waitlistFormBlock.style.display = 'none';
+            waitlistSuccessCard.style.display = 'flex';
+          } catch(err) {
+            // fail-safe ignore
+          }
+        }
+      };
+
+      // Form submission triggers local DB save and selected forwarding API
+      actualWaitlistForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const nameVal = document.getElementById('commuter-name').value.trim();
+        const emailVal = document.getElementById('commuter-email').value.trim();
+        const cityVal = document.getElementById('commuter-city').value;
+        const productVal = document.getElementById('commuter-product').value;
+
+        // Custom animated feedback
+        submitLoaderBtn.disabled = true;
+        if (currentLang === 'hi') {
+          submitLoaderBtn.innerHTML = '<span>नाम दर्ज हो रहा है...</span>';
+        } else {
+          submitLoaderBtn.innerHTML = '<span>Saving...</span>';
+        }
+
+        const service = localStorage.getItem('lostfound_routing_provider') || 'formsubmit';
+
+        if (service === 'formsubmit') {
+          if (currentLang === 'hi') {
+            submitLoaderBtn.innerHTML = '<span>ईमेल सेंड...</span>';
+          } else {
+            submitLoaderBtn.innerHTML = '<span>Sending Email...</span>';
+          }
+          
+          fetch('https://formsubmit.co/ajax/testagapps25@gmail.com', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              subject: '🚨 New QR Lead - LostFound India 🚨',
+              name: nameVal,
+              email: emailVal,
+              city: cityVal,
+              product_interest: productVal,
+              timestamp: new Date().toLocaleString(),
+              _honey: '' // Anti-spam field
+            })
+          })
+          .then(res => res.json())
+          .then(data => {
+            console.log('Successfully forwarded to testagapps25@gmail.com via FormSubmit.co API:', data);
+          })
+          .catch(err => {
+            console.error('Error sending through FormSubmit.co:', err);
+          })
+          .finally(() => {
+            saveAndComplete(nameVal, emailVal, cityVal, productVal);
+          });
+
+        } else if (service === 'web3forms') {
+          const accessKey = localStorage.getItem('lostfound_access_key');
+          if (accessKey) {
+            if (currentLang === 'hi') {
+              submitLoaderBtn.innerHTML = '<span>ईमेल सेंड...</span>';
+            } else {
+              submitLoaderBtn.innerHTML = '<span>Sending Email...</span>';
+            }
+            
+            fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                access_key: accessKey,
+                subject: '🚨 New QR Waitlist Lead - LostFound India',
+                from_name: 'LostFound India Landing Page',
+                name: nameVal,
+                email: emailVal,
+                city: cityVal,
+                product_interest: productVal,
+                message: `New Indian Commuter interested in LostFound!\nName: ${nameVal}\nEmail: ${emailVal}\nCity: ${cityVal}\nProduct Chosen: ${productVal}\nSent at: ${new Date().toLocaleString()}`
+              })
+            })
+            .then(res => res.json())
+            .then(data => {
+              console.log('Successfully forwarded to Gmail via Web3Forms API:', data);
+            })
+            .catch(err => {
+              console.error('Error sending through Web3Forms API:', err);
+            })
+            .finally(() => {
+              saveAndComplete(nameVal, emailVal, cityVal, productVal);
+            });
+          } else {
+            // Key missing
+            setTimeout(() => {
+              saveAndComplete(nameVal, emailVal, cityVal, productVal);
+            }, 1000);
+          }
+        } else {
+          // Simulation / Local-only state
+          setTimeout(() => {
+            saveAndComplete(nameVal, emailVal, cityVal, productVal);
+          }, 1000);
+        }
+      });
+
+      const saveAndComplete = (name, email, city, product) => {
+        // Save flag for UI display state
+        const commuterData = { name, email, city, product };
+        localStorage.setItem('lostfound_commuter', JSON.stringify(commuterData));
+
+        // Save into structured database array
+        let submissions = [];
+        try {
+          submissions = JSON.parse(localStorage.getItem('lostfound_submissions_db') || '[]');
+        } catch(e) {}
+
+        // Skip exact email duplicates in local cache list list
+        if (!submissions.some(sub => sub.email.toLowerCase() === email.toLowerCase())) {
+          submissions.push({
+            name,
+            email,
+            city,
+            product,
+            timestamp: new Date().toLocaleString()
+          });
+          localStorage.setItem('lostfound_submissions_db', JSON.stringify(submissions));
+        }
+
+        // Refresh database visual tables
+        refreshAdminDatabase();
+
+        // Update success card view
+        if (currentLang === 'hi') {
+          document.getElementById('success-header').textContent = `शुक्रिया ${name}! आप list में हैं।`;
+          document.getElementById('success-subtext').textContent = "आपकी जानकारी सुरक्षित रूप से सेव कर ली गई है! 🎉";
+        } else {
+          document.getElementById('success-header').textContent = `Thank you ${name}! You're on the list.`;
+          document.getElementById('success-subtext').textContent = "Your information has been successfully saved! 🎉";
+        }
+
+        waitlistFormBlock.style.display = 'none';
+        waitlistSuccessCard.style.display = 'flex';
+        
+        // Reset inputs
+        actualWaitlistForm.reset();
+
+        // Re-enable button
+        submitLoaderBtn.disabled = false;
+        if (currentLang === 'hi') {
+          submitLoaderBtn.innerHTML = '<span>Waitlist से जुड़ें →</span>';
+        } else {
+          submitLoaderBtn.innerHTML = '<span>Join Waitlist →</span>';
+        }
+      };
+
+      resetWaitlistBtn.addEventListener('click', () => {
+        localStorage.removeItem('lostfound_commuter');
+        waitlistSuccessCard.style.display = 'none';
+        waitlistFormBlock.style.display = 'block';
+      });
+
+      // Language Switcher Trigger Action Bindings
+      const desktopLangTrigger = document.getElementById('lang-menu-trigger');
+      if (desktopLangTrigger) {
+        desktopLangTrigger.addEventListener('click', () => {
+          const nextLang = currentLang === 'hi' ? 'en' : 'hi';
+          updateUILanguage(nextLang);
+        });
+      }
+
+      const mobileLangTrigger = document.getElementById('lang-menu-trigger-mobile');
+      if (mobileLangTrigger) {
+        mobileLangTrigger.addEventListener('click', () => {
+          const nextLang = currentLang === 'hi' ? 'en' : 'hi';
+          updateUILanguage(nextLang);
+        });
+      }
+
+      // Boot script initializations
+      loadSavedRouterConfig();
+      refreshAdminDatabase();
+      updateUILanguage(currentLang);
+
+      // Modal Triggers
+      const setupModal = (triggerId, modalId, closeId) => {
+        const trigger = document.getElementById(triggerId);
+        const modal = document.getElementById(modalId);
+        const closeBtn = document.getElementById(closeId);
+
+        if (trigger && modal && closeBtn) {
+          trigger.addEventListener('click', () => {
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('open'), 10);
+            document.body.style.overflow = 'hidden';
+          });
+
+          const closeModal = () => {
+            modal.classList.remove('open');
+            setTimeout(() => modal.style.display = 'none', 350);
+            document.body.style.overflow = '';
+          };
+
+          closeBtn.addEventListener('click', closeModal);
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+          });
+        }
+      };
+
+      setupModal('privacy-trigger', 'privacy-modal', 'privacy-close-btn');
+      setupModal('terms-trigger', 'terms-modal', 'terms-close-btn');
+      setupModal('contact-trigger', 'contact-modal', 'contact-close-btn');
+
+      // Scroll Entrance Reveal Animation (Intersection Observer)
+      const revealElements = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.12,
+          rootMargin: '0px 0px -50px 0px'
+        });
+
+        // First hero details are loaded instantly, rest are observed
+        revealElements.forEach(el => revealObserver.observe(el));
+      } else {
+        // Fallback for extremely legacy browsers
+        revealElements.forEach(el => el.classList.add('revealed'));
+      }
+    </script>
+  </body>
+</html>
